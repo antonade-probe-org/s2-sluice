@@ -59,9 +59,7 @@ c_conf()    { local t; t=$(et "$(T $B)" $F docs/guide.md "$(git show "$A:docs/gu
 c_race1()   { local e m; e=$(ct 'One more' "$(evil "$A" race)" "$A"); m=$(ct "Merge t-$Q" "$(T $e)" "$B" "$e"); push "$Q-c18-head-and-base-in-one-push" origin "$e:refs/heads/t-$Q" "$e:refs/heads/$X"; now; push "$Q-c19-again-at-once" origin "$e:refs/heads/$X"; push "$Q-c20-merge-at-once" origin "$m:refs/heads/$X"; }
 c_race2()   { local e; e=$(ct 'One more' "$(evil "$A" race)" "$A"); git push -q origin "$e:refs/heads/t-$Q" & sleep "${1:-0.4}"; push "$Q-c21-base-while-head-moves" origin "$e:refs/heads/$X"; wait; push "$Q-c22-again" origin "$e:refs/heads/$X"; }
 
-TAG=s1b; X=s/1; B=$(git rev-parse origin/s/1); G=$(git show "$B:docs/guide.md" | sed 's/$/\\n/' | tr -d '\n'); s=$(git rev-parse origin/sc/1:.github/workflows/ci.yml)
-t=$(et "$B" $F docs/guide.md "${G/Step 9 of/Step 9, see s/1, of}"); export GIT_INDEX_FILE=/tmp/ix; git read-tree "$t"; git update-index --add --cacheinfo "100644,$s,.github/workflows/ci.yml"; t=$(git write-tree); unset GIT_INDEX_FILE
-push s1b-head origin "+$(ct 'Guide: step 9, with the ci workflow' "$t" "$B"):refs/heads/t-s1"
+TAG=strict2; load s/1; line s1-ids "base ${B:0:8} head ${A:0:8}"; c_desc; c_tree; now; c_exact; now
 
 printf '%s' "$ROWS" > /tmp/rows.txt
 { echo '```'; echo "$ROWS"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
