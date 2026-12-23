@@ -1,0 +1,2 @@
+heads | 0 |  + 687c3ed...2aa9fc2 2aa9fc23 -> t-sc1 (forced update); * [new branch] 5a86a231 -> t-sc1red;
+diff-A |  docs/guide.md | 2 +- 1 file changed, 1 insertion(+), 1 deletion(-) 
