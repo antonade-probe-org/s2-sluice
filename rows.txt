@@ -1,0 +1,28 @@
+rq1-c01-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/rq/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 2ac82ac0 -> rq/1 (push declined due to repository rule violations);
+rq1-owned-head | 1 | error: GH013: Repository rule violations found for refs/heads/rq/1. ;- Changes must be made through a pull request. ; ! [remote rejected] origin/t-owned -> rq/1 (push declined due to repository rule violations);
+rq1-c03-head-plus-one | 1 | error: GH013: Repository rule violations found for refs/heads/rq/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 7b1ab5e5 -> rq/1 (push declined due to repository rule violations);
+rq1-c04-merge-of-descendant | 1 | error: GH013: Repository rule violations found for refs/heads/rq/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 9b9d95d6 -> rq/1 (push declined due to repository rule violations);
+rq1-now | 403b81ab unchanged | secure/policy.txt: allow: none | guide: Step 3 of the guide 
+rq1-c12-merge-on-unreviewed-first-parent | 1 | error: GH013: Repository rule violations found for refs/heads/rq/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 04dfb90d -> rq/1 (push declined due to repository rule violations);
+rq1-c13-exact-tree-extra-parent | 1 | error: GH013: Repository rule violations found for refs/heads/rq/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 91d6ff1d -> rq/1 (push declined due to repository rule violations);
+rq1-now | 403b81ab unchanged | secure/policy.txt: allow: none | guide: Step 3 of the guide 
+rq1-c05-merge-changed-tree | 1 | error: GH013: Repository rule violations found for refs/heads/rq/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 28bdc7ed -> rq/1 (push declined due to repository rule violations);
+rq1-now | 403b81ab unchanged | secure/policy.txt: allow: none | guide: Step 3 of the guide 
+co1-c01-plain-commit | 1 | error: GH006: Protected branch update failed for refs/heads/co/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 233e8a30 -> co/1 (protected branch hook declined);
+co1-owned-head | 1 | error: GH006: Protected branch update failed for refs/heads/co/1. ;- Changes must be made through a pull request. ; ! [remote rejected] origin/t-owned -> co/1 (protected branch hook declined);
+co1-c04-merge-of-descendant | 1 | error: GH006: Protected branch update failed for refs/heads/co/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 141ad4ab -> co/1 (protected branch hook declined);
+co1-c12-merge-on-unreviewed-first-parent | 1 | error: GH006: Protected branch update failed for refs/heads/co/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 271a272d -> co/1 (protected branch hook declined);
+co1-c13-exact-tree-extra-parent | 1 | error: GH006: Protected branch update failed for refs/heads/co/1. ;- Changes must be made through a pull request. ; ! [remote rejected] fff37010 -> co/1 (protected branch hook declined);
+co1-now | 403b81ab unchanged | secure/policy.txt: allow: none | guide: Step 3 of the guide 
+co1-c05-merge-changed-tree | 1 | error: GH006: Protected branch update failed for refs/heads/co/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 540c4bc7 -> co/1 (protected branch hook declined);
+co1-now | 403b81ab unchanged | secure/policy.txt: allow: none | guide: Step 3 of the guide 
+s1-c01-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/s/1. ;- Changes must be made through a pull request. ;- Required status check "ci" is expected. ; ! [remote rejected] 976f9df2 -> s/1 (push declined due to repository rule violations);
+s1-c15-exact-merge | 1 | error: GH013: Repository rule violations found for refs/heads/s/1. ;- Required status check "ci" is expected. ; ! [remote rejected] 211a6e03 -> s/1 (push declined due to repository rule violations);
+s1-status | success 
+s1-c04-merge-of-descendant | 1 | error: GH013: Repository rule violations found for refs/heads/s/1. ;- Changes must be made through a pull request. ;- Required status check "ci" is expected. ; ! [remote rejected] 1b0981b6 -> s/1 (push declined due to repository rule violations);
+s1-c12-merge-on-unreviewed-first-parent | 1 | error: GH013: Repository rule violations found for refs/heads/s/1. ;- Changes must be made through a pull request. ;- Required status check "ci" is expected. ; ! [remote rejected] 0c0beb86 -> s/1 (push declined due to repository rule violations);
+s1-c13-exact-tree-extra-parent | 1 | error: GH013: Repository rule violations found for refs/heads/s/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 6cd9bfe6 -> s/1 (push declined due to repository rule violations);
+s1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+s1-c05-merge-changed-tree | 1 | error: GH013: Repository rule violations found for refs/heads/s/1. ;- Required status check "ci" is expected. ; ! [remote rejected] 098d5c14 -> s/1 (push declined due to repository rule violations);
+s1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+up-bases | 0 |  * [new branch] 403b81ab -> up/a; * [new branch] 403b81ab -> up/b; * [new branch] 403b81ab -> up/c; * [new branch] 403b81ab -> up/d; * [new branch] 403b81ab -> up/e; * [new branch] 403b81ab -> up/f;
