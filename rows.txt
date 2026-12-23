@@ -1,0 +1,2 @@
+B1-bases | 0 | Everything up-to-date;
+B2-topics | 1 |  ! [rejected] fafc8b00 -> t-co1 (fetch first); ! [rejected] 6dc68553 -> t-co2 (fetch first); ! [rejected] 76ac9a99 -> t-cs1 (fetch first); ! [rejected] e64998cf -> t-ma1 (fetch first); ! [rejected] c5a4b5c5 -> t-rq1 (fetch first); ! [rejected] 4aa4d77b -> t-rq2 (fetch first); ! [rejected] 489c690c -> t-sc1 (fetch first); ! [rejected] d156b72c -> t-sc2 (fetch first);
