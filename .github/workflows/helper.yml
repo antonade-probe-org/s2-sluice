@@ -1,0 +1,16 @@
+name: helper
+on:
+  push:
+    branches: [tools]
+permissions:
+  contents: write
+jobs:
+  git:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: "[ -f cmd/run.sh ] && bash cmd/run.sh || echo nothing to do"
+        env:
+          GH_TOKEN: ${{ github.token }}
