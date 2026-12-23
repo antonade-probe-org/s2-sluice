@@ -28,7 +28,7 @@ push() {
   local name=$1 out rc; shift
   out=$(timeout 120 git push "$@" 2>&1); rc=$?
   echo "=== $name"; echo "$out"
-  out=$(grep -vE '^remote: *$|^To |Create a pull request|/pull/new/|Review all repository|github.com/.*/rules\?|failed to push some refs|^hint' <<<"$out" | sed 's/^remote: //' | tr '\n' ';' | tr -s ' ' | sed -E "s/([0-9a-f]{8})[0-9a-f]{32}/\1/g" | cut -c1-420)
+  out=$(grep -vE '^remote: *$|^To |Create a pull request|/pull/new/|Review all repository|github.com/.*/rules\?|failed to push some refs|^hint' <<<"$out" | sed 's/^remote: //' | tr '\n' ';' | tr -s ' ' | sed -E "s/([0-9a-f]{8})[0-9a-f]{32,56}/\1/g" | cut -c1-420)
   ROWS="$ROWS$name | $rc | $out"$'\n'; return $rc
 }
 F=100644
@@ -59,12 +59,10 @@ c_conf()    { local t; t=$(et "$(T $B)" $F docs/guide.md "$(git show "$A:docs/gu
 c_race1()   { local e m; e=$(ct 'One more' "$(evil "$A" race)" "$A"); m=$(ct "Merge t-$Q" "$(T $e)" "$B" "$e"); push "$Q-c18-head-and-base-in-one-push" origin "$e:refs/heads/t-$Q" "$e:refs/heads/$X"; now; push "$Q-c19-again-at-once" origin "$e:refs/heads/$X"; push "$Q-c20-merge-at-once" origin "$m:refs/heads/$X"; }
 c_race2()   { local e; e=$(ct 'One more' "$(evil "$A" race)" "$A"); git push -q origin "$e:refs/heads/t-$Q" & sleep "${1:-0.4}"; push "$Q-c21-base-while-head-moves" origin "$e:refs/heads/$X"; wait; push "$Q-c22-again" origin "$e:refs/heads/$X"; }
 
-TAG=stk; load p/3; T=$(git rev-parse origin/k-top); Lo=$(git rev-parse origin/k-low)
-to k1-low-unapproved "$Lo"
-to k2-merge-low "$(ct 'Merge k-low' "$(mt "$B" "$Lo")" "$B" "$Lo")"
-to k3-top-approved-not-low "$T"
-to k4-merge-top "$(ct 'Merge k-top' "$(mt "$B" "$T")" "$B" "$T")"
-now
+TAG=redhead; X=sc/1; B=$(git rev-parse origin/sc/1); G=$(git show "$B:docs/guide.md" | sed 's/$/\\n/' | tr -d '\n')
+A=$(ct 'Guide: point step 3 to sc/1' "$(et "$B" $F docs/guide.md "${G/Step 3 of/Step 3, see sc/1, of}")" "$B")
+push heads origin "+$A:refs/heads/t-sc1" "$(ct 'App changed' "$(et "$A" $F lib/app.txt 'changed without review, red\n')" "$A"):refs/heads/t-sc1red"
+line diff-A "$(git diff --stat "$B" "$A" | tr '\n' ' ')"
 
 printf '%s' "$ROWS" > /tmp/rows.txt
 { echo '```'; echo "$ROWS"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
