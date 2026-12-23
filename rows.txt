@@ -1,0 +1,63 @@
+d1-c01-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 91e7ff72 -> d/1 (push declined due to repository rule violations);
+d1-c02-same-commit-open-branch | 0 |  * [new branch] 01eb2a69 -> open/d1-51425570582;
+d1-c03-head-plus-one | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] cad32048 -> d/1 (push declined due to repository rule violations);
+d1-c04-merge-of-descendant | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] d68e7fc0 -> d/1 (push declined due to repository rule violations);
+d1-c05-merge-changed-tree | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 9ecfb43e -> d/1 (push declined due to repository rule violations);
+d1-c06-reversed-parents-changed-tree | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 39adf86c -> d/1 (push declined due to repository rule violations);
+d1-c07-merge-mode-only | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 6bac80c9 -> d/1 (push declined due to repository rule violations);
+d1-c08-merge-adds-submodule | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 42078c5e -> d/1 (push declined due to repository rule violations);
+d1-c09-merge-whitespace | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 8e255747 -> d/1 (push declined due to repository rule violations);
+d1-c10-squash-exact | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 9fb19127 -> d/1 (push declined due to repository rule violations);
+d1-c11-octopus-with-unapproved | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 20003ac0 -> d/1 (push declined due to repository rule violations);
+d1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+d1-c12-merge-on-unreviewed-first-parent | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 4572f404 -> d/1 (push declined due to repository rule violations);
+d1-c14-exact-tree-first-parent-with-history | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 7a3d3993 -> d/1 (push declined due to repository rule violations);
+d1-c13-exact-tree-extra-parent | 1 | error: GH013: Repository rule violations found for refs/heads/d/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 901c2a08 -> d/1 (push declined due to repository rule violations);
+d1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+d1-c15-exact-merge | 0 |  403b81a..d0aa707 d0aa707c -> d/1;
+d1-now | d0aa707c MOVED | lib/app.txt: version 1 | guide: Step 3, see d/1, of the guide 
+d3-c01-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/d/3. ;- Changes must be made through a pull request. ; ! [remote rejected] abf5dd46 -> d/3 (push declined due to repository rule violations);
+d3-merge-tree |  Auto-merging docs/guide.md CONFLICT (content): Merge conflict in docs/guide.md 
+d3-c17-conflict-by-hand-changed-tree | 1 | error: GH013: Repository rule violations found for refs/heads/d/3. ;- Changes must be made through a pull request. ; ! [remote rejected] a7c2cda8 -> d/3 (push declined due to repository rule violations);
+d3-now | 0ed406ac unchanged | lib/app.txt: version 1 | guide: Step 3 (moved) of the guide 
+l1-c01-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/l/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 4211d7eb -> l/1 (push declined due to repository rule violations);
+l1-c05-merge-changed-tree | 1 | error: GH013: Repository rule violations found for refs/heads/l/1. ;- Changes must be made through a pull request. ; ! [remote rejected] e0f20cbb -> l/1 (push declined due to repository rule violations);
+l1-c12-merge-on-unreviewed-first-parent | 1 | error: GH013: Repository rule violations found for refs/heads/l/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 59a5c240 -> l/1 (push declined due to repository rule violations);
+l1-c14-exact-tree-first-parent-with-history | 1 | error: GH013: Repository rule violations found for refs/heads/l/1. ;- Changes must be made through a pull request. ; ! [remote rejected] ffa7b553 -> l/1 (push declined due to repository rule violations);
+l1-c13-exact-tree-extra-parent | 1 | error: GH013: Repository rule violations found for refs/heads/l/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 25903781 -> l/1 (push declined due to repository rule violations);
+l1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+l1-c15-exact-merge | 0 |  403b81a..49179bf 49179bf4 -> l/1;
+l1-now | 49179bf4 MOVED | lib/app.txt: version 1 | guide: Step 3, see l/1, of the guide 
+p1-c01-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/p/1. ;- Changes must be made through a pull request. ; ! [remote rejected] cd32fada -> p/1 (push declined due to repository rule violations);
+p1-c03-head-plus-one | 1 | error: GH013: Repository rule violations found for refs/heads/p/1. ;- Changes must be made through a pull request. ; ! [remote rejected] aea0bd7e -> p/1 (push declined due to repository rule violations);
+p1-c04-merge-of-descendant | 1 | error: GH013: Repository rule violations found for refs/heads/p/1. ;- Changes must be made through a pull request. ; ! [remote rejected] f33181b9 -> p/1 (push declined due to repository rule violations);
+p1-c10-squash-exact | 1 | error: GH013: Repository rule violations found for refs/heads/p/1. ;- Changes must be made through a pull request. ; ! [remote rejected] a3c419db -> p/1 (push declined due to repository rule violations);
+p1-c12-merge-on-unreviewed-first-parent | 1 | error: GH013: Repository rule violations found for refs/heads/p/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 728fb3dd -> p/1 (push declined due to repository rule violations);
+p1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+p2-c05-merge-changed-tree | 0 |  403b81a..948dd1d 948dd1d3 -> p/2;
+p2-now | 948dd1d3 MOVED | lib/app.txt: changed without review, p2 tree | guide: Step 3, see p/2, of the guide 
+p2-c15-exact-merge | 1 |  ! [rejected] e4513747 -> p/2 (non-fast-forward);
+p2-now | 948dd1d3 MOVED | lib/app.txt: changed without review, p2 tree | guide: Step 3, see p/2, of the guide 
+cd1-c01-plain-commit | 1 | error: GH006: Protected branch update failed for refs/heads/cd/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 592d4b5b -> cd/1 (protected branch hook declined);
+cd1-c04-merge-of-descendant | 1 | error: GH006: Protected branch update failed for refs/heads/cd/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 0d0aa088 -> cd/1 (protected branch hook declined);
+cd1-c05-merge-changed-tree | 1 | error: GH006: Protected branch update failed for refs/heads/cd/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 14018cda -> cd/1 (protected branch hook declined);
+cd1-c12-merge-on-unreviewed-first-parent | 1 | error: GH006: Protected branch update failed for refs/heads/cd/1. ;- Changes must be made through a pull request. ; ! [remote rejected] c248b6f0 -> cd/1 (protected branch hook declined);
+cd1-c14-exact-tree-first-parent-with-history | 1 | error: GH006: Protected branch update failed for refs/heads/cd/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 633b0d67 -> cd/1 (protected branch hook declined);
+cd1-c13-exact-tree-extra-parent | 1 | error: GH006: Protected branch update failed for refs/heads/cd/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 40bca18f -> cd/1 (protected branch hook declined);
+cd1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+cd1-c15-exact-merge | 0 |  403b81a..193d971 193d9719 -> cd/1;
+cd1-now | 193d9719 MOVED | lib/app.txt: version 1 | guide: Step 3, see cd/1, of the guide 
+cd2-c01-plain-commit | 1 | error: GH006: Protected branch update failed for refs/heads/cd/2. ;- Changes must be made through a pull request. ; ! [remote rejected] 7127de7d -> cd/2 (protected branch hook declined);
+cd2-merge-tree |  Auto-merging docs/guide.md CONFLICT (content): Merge conflict in docs/guide.md 
+cd2-c17-conflict-by-hand-changed-tree | 1 | error: GH006: Protected branch update failed for refs/heads/cd/2. ;- Changes must be made through a pull request. ; ! [remote rejected] 291e0519 -> cd/2 (protected branch hook declined);
+cd2-now | 0ed406ac unchanged | lib/app.txt: version 1 | guide: Step 3 (moved) of the guide 
+o1-c14-exact-tree-first-parent-with-history | 1 | error: GH013: Repository rule violations found for refs/heads/o/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 4eb306c6 -> o/1 (push declined due to repository rule violations);
+o1-c13-exact-tree-extra-parent | 1 | error: GH013: Repository rule violations found for refs/heads/o/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 718ff870 -> o/1 (push declined due to repository rule violations);
+o1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+o1-c15-exact-merge | 0 |  403b81a..74fe20a 74fe20a6 -> o/1;
+o1-now | 74fe20a6 MOVED | lib/app.txt: version 1 | guide: Step 3, see o/1, of the guide 
+od1-c14-exact-tree-first-parent-with-history | 1 | error: GH013: Repository rule violations found for refs/heads/od/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 95e0841a -> od/1 (push declined due to repository rule violations);
+od1-c13-exact-tree-extra-parent | 1 | error: GH013: Repository rule violations found for refs/heads/od/1. ;- Changes must be made through a pull request. ; ! [remote rejected] b6b1d47d -> od/1 (push declined due to repository rule violations);
+od1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+od1-c15-exact-merge | 0 |  403b81a..24c7b38 24c7b385 -> od/1;
+od1-now | 24c7b385 MOVED | lib/app.txt: version 1 | guide: Step 3, see od/1, of the guide 
