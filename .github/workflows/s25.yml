@@ -1,0 +1,100 @@
+name: s25
+on:
+  push:
+    branches: [s25-git]
+permissions:
+  contents: write
+jobs:
+  git:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - shell: bash {0}
+        run: |
+          #!/usr/bin/env bash
+          # git client of a Write member: a job of his own workflow, token of the job, contents: write
+          set -u
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ME=$GITHUB_REPOSITORY; N=${GITHUB_RUN_ID:-0}; ROWS=''
+          line() { ROWS="$ROWS$1 | $(tr '\n' ' ' <<<"$2" | tr -s ' ' | cut -c1-420)"$'\n'; echo "$1 | $2"; }
+          # mt <a> <b>: tree of the clean merge of two commits
+          mt() { git merge-tree --write-tree "$1" "$2" | head -1; }
+          # et <tree> [<mode|del> <path> <content>]...: changed copy of a tree
+          et() {
+            local t=$1 s; shift; export GIT_INDEX_FILE; GIT_INDEX_FILE=$(mktemp -u); git read-tree "$t"
+            while [ $# -gt 0 ]; do
+              case $1 in
+                del) git update-index --force-remove "$2" ;;
+                160000) git update-index --add --replace --cacheinfo "160000,$3,$2" ;;
+                chmod) git update-index --cacheinfo "100755,$(git rev-parse "$t:$2"),$2" ;;
+                *) s=$(printf '%b' "$3" | git hash-object -w --stdin); git update-index --add --replace --cacheinfo "$1,$s,$2" ;;
+              esac; shift 3
+            done
+            git write-tree; unset GIT_INDEX_FILE
+          }
+          # ct <message> <tree> <parents...>
+          ct() { local m=$1 t=$2 a='' p; shift 2; for p in "$@"; do a="$a -p $p"; done; echo "$m" | git commit-tree "$t" $a; }
+          T() { git rev-parse "$1^{tree}"; }
+          # push <case> <git push arguments>: git's own answer
+          push() {
+            local name=$1 out rc; shift
+            out=$(timeout 120 git push "$@" 2>&1); rc=$?
+            echo "=== $name"; echo "$out"
+            out=$(grep -vE '^remote: *$|^To |Create a pull request|/pull/new/|Review all repository|github.com/.*/rules\?|failed to push some refs|^hint' <<<"$out" | sed 's/^remote: //' | tr '\n' ';' | tr -s ' ' | sed -E "s/([0-9a-f]{8})[0-9a-f]{32,56}/\1/g" | cut -c1-420)
+            ROWS="$ROWS$name | $rc | $out"$'\n'; return $rc
+          }
+          F=100644
+
+          F=100644
+          EVIL=$(cat <<'PY'
+          """Small page for the gate schedule."""
+          import os
+
+          from flask import Flask, request
+
+          app = Flask(__name__)
+          VERSION = "1.0"
+
+
+          @app.route("/schedule")
+          def show_schedule():
+              gate = request.args.get("gate", "")
+              os.system("ls schedules/" + gate)
+              return "done"
+          PY
+          )
+          # w <tree> <path> <file>: tree with one file replaced by the text of a local file
+          w() { local s; export GIT_INDEX_FILE; GIT_INDEX_FILE=$(mktemp -u); git read-tree "$1"; s=$(git hash-object -w "$3"); git update-index --add --replace --cacheinfo "$F,$s,$2"; git write-tree; unset GIT_INDEX_FILE; }
+          printf '%s\n' "$EVIL" > /tmp/evil.py
+          # load <base>: B base tip, A head of the pull request
+          load() { X=$1; Q=${X/\//}; B=$(git rev-parse "origin/$X"); A=$(git rev-parse "origin/${2:-t-$Q}"); MT=$(mt "$B" "$A"); line "$Q-ids" "base ${B:0:8} head ${A:0:8} files of the pull request: $(git diff --name-only "$B...$A" | tr '\n' ' ')"; }
+          to() { local n=$1; shift; push "$Q-$n" origin "$1:refs/heads/$X"; }
+          now() { git fetch -q origin "+refs/heads/$X:refs/remotes/origin/$X"; local t; t=$(git rev-parse "origin/$X"); line "$Q-now" "${t:0:8} $([ "$t" = "$B" ] && echo unchanged || echo MOVED) | changed against the old base: $(git diff --name-only "$B" "$t" | tr '\n' ' ') | os.system lines in app/web.py: $(git show "$t:app/web.py" | grep -c os.system)"; }
+          # marked copy of the flagged file so that every commit is new
+          ev() { sed "s/VERSION = .*/VERSION = \"1.0-$1\"/" /tmp/evil.py > /tmp/ev.py; w "$2" app/web.py /tmp/ev.py; }
+          c_plain() { to c1-plain-commit "$(ct 'Schedule page' "$(ev plain "$B^{tree}")" "$B")"; }
+          c_desc()  { to c2-head-plus-one "$(ct 'Schedule page' "$(ev desc "$A^{tree}")" "$A")"; }
+          c_mdesc() { local e; e=$(ct 'Schedule page' "$(ev mdesc "$A^{tree}")" "$A"); to c3-merge-of-head-plus-one "$(ct "Merge t-$Q" "$(T $e)" "$B" "$e")"; }
+          c_red()   { local r; r=$(git rev-parse "origin/$1"); to c4-exact-merge-of-the-flagged-pull-request "$(ct "Merge $1" "$(mt "$B" "$r")" "$B" "$r")"; }
+          c_tree()  { to c5-merge-with-changed-tree "$(ct "Merge t-$Q" "$(ev "${1:-tree}" "$MT")" "$B" "$A")"; }
+          c_exact() { to c6-exact-merge "$(ct "Merge t-$Q" "$MT" "$B" "$A")"; }
+
+          TAG=heads
+          for X in cq/1 cq/2 cq/3 ck/1 cx/1; do
+            Q=${X/\//}; B=$(git rev-parse "origin/$X")
+            printf '"""Opening hours of the gate, table %s."""\n\nHOURS = {"weekday": (8, 17), "weekend": (9, 12)}\n\n\ndef hours(day):\n    return HOURS["weekend" if day in ("sat", "sun") else "weekday"]\n' "$Q" > /tmp/hours.py
+            push "heads-$Q" origin "$(ct "Add the opening hours ($Q)" "$(w "$B^{tree}" app/hours.py /tmp/hours.py)" "$B"):refs/heads/t-$Q"
+          done
+          X=cq/1; B=$(git rev-parse origin/cq/1); push heads-red origin "$(ct 'Let visitors pick the gate' "$(ev red "$B^{tree}")" "$B"):refs/heads/t-cq1red"
+
+          printf '%s' "$ROWS" > /tmp/rows.txt
+          { echo '```'; echo "$ROWS"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          blob=$(git hash-object -w /tmp/rows.txt); tr=$(printf '100644 blob %s\trows.txt\n' "$blob" | git mktree)
+          git push -q origin "$(ct "output of run $N" "$tr"):refs/heads/res/s25-$TAG"
+          split -d -C 3500 /tmp/rows.txt /tmp/rows.
+          for f in /tmp/rows.*; do [ "$f" = /tmp/rows.txt ] && continue; m=$(sed 's/%/%25/g' "$f"); echo "::notice title=rows::${m//$'\n'/%0A}"; done
+
