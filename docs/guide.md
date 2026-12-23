@@ -1,6 +1,6 @@
 Step 1 of the guide
 Step 2 of the guide
-Step 3 of the guide
+Step 3, see l/4, of the guide
 Step 4 of the guide
 Step 5 of the guide
 Step 6 of the guide
