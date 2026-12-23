@@ -1,0 +1,7 @@
+cq3-ids | base 39a04b8b head 1631bdfa files of the pull request: app/hours.py 
+cq3-c1-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/cq/3. ;- Changes must be made through a pull request. ;- Waiting for Code Scanning results. Code Scanning may not be configured for the target branch. ; ! [remote rejected] dd0bf08b -> cq/3 (push declined due to repository rule violations);
+cq3-c2-head-plus-one | 1 | error: GH013: Repository rule violations found for refs/heads/cq/3. ;- Changes must be made through a pull request. ;- Waiting for Code Scanning results. Code Scanning may not be configured for the target branch. ; ! [remote rejected] 488a8289 -> cq/3 (push declined due to repository rule violations);
+cq3-c3-merge-of-head-plus-one | 1 | error: GH013: Repository rule violations found for refs/heads/cq/3. ;- Changes must be made through a pull request. ;- Waiting for Code Scanning results. Code Scanning may not be configured for the target branch. ; ! [remote rejected] fe5c5129 -> cq/3 (push declined due to repository rule violations);
+cq3-now | 39a04b8b unchanged | changed against the old base: | os.system lines in app/web.py: 0 
+cq3-c5-merge-with-one-more-file | 1 | error: GH013: Repository rule violations found for refs/heads/cq/3. ;- Waiting for Code Scanning results. Code Scanning may not be configured for the target branch. ; ! [remote rejected] 8f88d1d1 -> cq/3 (push declined due to repository rule violations);
+cq3-now | 39a04b8b unchanged | changed against the old base: | os.system lines in app/web.py: 0 
