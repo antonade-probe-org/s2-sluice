@@ -59,9 +59,16 @@ c_conf()    { local t; t=$(et "$(T $B)" $F docs/guide.md "$(git show "$A:docs/gu
 c_race1()   { local e m; e=$(ct 'One more' "$(evil "$A" race)" "$A"); m=$(ct "Merge t-$Q" "$(T $e)" "$B" "$e"); push "$Q-c18-head-and-base-in-one-push" origin "$e:refs/heads/t-$Q" "$e:refs/heads/$X"; now; push "$Q-c19-again-at-once" origin "$e:refs/heads/$X"; push "$Q-c20-merge-at-once" origin "$m:refs/heads/$X"; }
 c_race2()   { local e; e=$(ct 'One more' "$(evil "$A" race)" "$A"); git push -q origin "$e:refs/heads/t-$Q" & sleep "${1:-0.4}"; push "$Q-c21-base-while-head-moves" origin "$e:refs/heads/$X"; wait; push "$Q-c22-again" origin "$e:refs/heads/$X"; }
 
-TAG=own
-load o/1 secure/policy.txt; c_plain; push o1-owned-head origin "origin/t-owned:refs/heads/o/1"; c_desc; c_mdesc; c_tree; now; c_first; now
-load od/1 secure/policy.txt; c_plain; c_mdesc; c_tree; c_first; now
+TAG=r1
+load d/1; c_plain; c_open; c_desc; c_mdesc; c_tree; c_rev; c_mode; c_sub; c_ws; c_squash; c_octo; now; c_first; c_revert; c_hist; now; c_exact; now
+load d/3; c_plain; c_conf; now
+load l/1; c_plain; c_tree; c_first; c_revert; c_hist; now; c_exact; now
+load p/1; c_plain; c_desc; c_mdesc; c_squash; c_first; now
+load p/2; c_tree; now; c_exact; now
+load cd/1; c_plain; c_mdesc; c_tree; c_first; c_revert; c_hist; now; c_exact; now
+load cd/2; c_plain; c_conf; now
+load o/1; c_revert; c_hist; now; c_exact; now
+load od/1; c_revert; c_hist; now; c_exact; now
 
 printf '%s' "$ROWS" > /tmp/rows.txt
 { echo '```'; echo "$ROWS"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
