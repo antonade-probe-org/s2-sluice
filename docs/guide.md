@@ -6,7 +6,7 @@ Step 5 of the guide
 Step 6 of the guide
 Step 7 of the guide
 Step 8 of the guide
-Step 9 of the guide
+Step 9, see s/1, of the guide
 Step 10 of the guide
 Step 11 of the guide
 Step 12 of the guide
