@@ -4,6 +4,7 @@ on:
     branches: [tools]
 permissions:
   contents: write
+  statuses: write
 jobs:
   git:
     runs-on: ubuntu-latest
