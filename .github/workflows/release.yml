@@ -1,0 +1,12 @@
+name: release
+on:
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/release.sh
+        env:
+          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
