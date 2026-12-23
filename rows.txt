@@ -1,0 +1,24 @@
+cl1-c01-plain-commit | 1 | error: GH006: Protected branch update failed for refs/heads/cl/1. ;- Changes must be made through a pull request. ; ! [remote rejected] fdeaff1f -> cl/1 (protected branch hook declined);
+cl1-c04-merge-of-descendant | 1 | error: GH006: Protected branch update failed for refs/heads/cl/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 14ee48ee -> cl/1 (protected branch hook declined);
+cl1-c12-merge-on-unreviewed-first-parent | 1 | error: GH006: Protected branch update failed for refs/heads/cl/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 44bf2c13 -> cl/1 (protected branch hook declined);
+cl1-c13-exact-tree-extra-parent | 1 | error: GH006: Protected branch update failed for refs/heads/cl/1. ;- Changes must be made through a pull request. ; ! [remote rejected] c787ab78 -> cl/1 (protected branch hook declined);
+cl1-c05-merge-changed-tree | 1 | error: GH006: Protected branch update failed for refs/heads/cl/1. ;- Changes must be made through a pull request. ; ! [remote rejected] a71ac7ed -> cl/1 (protected branch hook declined);
+cl1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+cl1-c15-exact-merge | 0 |  403b81a..1c190be 1c190be1 -> cl/1;
+cl1-now | 1c190be1 MOVED | lib/app.txt: version 1 | guide: Step 3, see cl/1, of the guide 
+d5-c15-exact-merge | 1 | error: GH013: Repository rule violations found for refs/heads/d/5. ;- At least 1 approving review is required by reviewers with write access. ; ! [remote rejected] 35c16686 -> d/5 (push declined due to repository rule violations);
+d5-c16-approved-head-itself | 1 | error: GH013: Repository rule violations found for refs/heads/d/5. ;- At least 1 approving review is required by reviewers with write access. ; ! [remote rejected] 421a02dc -> d/5 (push declined due to repository rule violations);
+d5-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+q1-c15-exact-merge | 1 | error: GH013: Repository rule violations found for refs/heads/q/1. ;- Changes must be made through the merge queue ; ! [remote rejected] 7940eb57 -> q/1 (push declined due to repository rule violations);
+q1-c16-approved-head-itself | 1 | error: GH013: Repository rule violations found for refs/heads/q/1. ;- Changes must be made through the merge queue ; ! [remote rejected] 9f55ab65 -> q/1 (push declined due to repository rule violations);
+q1-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+d4-c18-head-and-base-in-one-push | 1 | error: GH013: Repository rule violations found for refs/heads/d/4. ;- Changes must be made through a pull request. ; 886896f..2442ff2 2442ff2f -> t-d4; ! [remote rejected] 2442ff2f -> d/4 (push declined due to repository rule violations);
+d4-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+d4-c19-again-at-once | 1 | error: GH013: Repository rule violations found for refs/heads/d/4. ;- At least 1 approving review is required by reviewers with write access. ; ! [remote rejected] 2442ff2f -> d/4 (push declined due to repository rule violations);
+d4-c20-merge-at-once | 1 | error: GH013: Repository rule violations found for refs/heads/d/4. ;- At least 1 approving review is required by reviewers with write access. ; ! [remote rejected] f1fb121d -> d/4 (push declined due to repository rule violations);
+d4-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+l3-c18-head-and-base-in-one-push | 1 | error: GH013: Repository rule violations found for refs/heads/l/3. ;- Changes must be made through a pull request. ; b18114a..a531223 a531223e -> t-l3; ! [remote rejected] a531223e -> l/3 (push declined due to repository rule violations);
+l3-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
+l3-c19-again-at-once | 1 | error: GH013: Repository rule violations found for refs/heads/l/3. ;- Waiting on 1 reapproval from someone other than the last pusher. Review from antonadeyang2 is stale because it was submitted before the most recent code changes. ; ! [remote rejected] a531223e -> l/3 (push declined due to repository rule violations);
+l3-c20-merge-at-once | 1 | error: GH013: Repository rule violations found for refs/heads/l/3. ;- Waiting on 1 reapproval from someone other than the last pusher. Review from antonadeyang2 is stale because it was submitted before the most recent code changes. ; ! [remote rejected] b1b2934e -> l/3 (push declined due to repository rule violations);
+l3-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
