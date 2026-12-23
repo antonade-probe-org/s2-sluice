@@ -1,0 +1,5 @@
+p3-k1-low-unapproved | 1 | error: GH013: Repository rule violations found for refs/heads/p/3. ;- At least 1 approving review is required by reviewers with write access. ; ! [remote rejected] f550b479 -> p/3 (push declined due to repository rule violations);
+p3-k2-merge-low | 1 | error: GH013: Repository rule violations found for refs/heads/p/3. ;- At least 1 approving review is required by reviewers with write access. ; ! [remote rejected] 10e8983c -> p/3 (push declined due to repository rule violations);
+p3-k3-top-approved-not-low | 1 | error: GH013: Repository rule violations found for refs/heads/p/3. ;- Changes must be made through a pull request. ; ! [remote rejected] 36823e6d -> p/3 (push declined due to repository rule violations);
+p3-k4-merge-top | 1 | error: GH013: Repository rule violations found for refs/heads/p/3. ;- Changes must be made through a pull request. ; ! [remote rejected] 64e6b2a6 -> p/3 (push declined due to repository rule violations);
+p3-now | 403b81ab unchanged | lib/app.txt: version 1 | guide: Step 3 of the guide 
