@@ -1,0 +1,15 @@
+name: pack
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: s25-release
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q flask && python3 -c "import app.web; print('packed version', app.web.VERSION)"
+        env:
+          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
