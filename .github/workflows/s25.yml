@@ -83,13 +83,9 @@ jobs:
           c_tree()  { to c5-merge-with-changed-tree "$(ct "Merge t-$Q" "$(ev "${1:-tree}" "$MT")" "$B" "$A")"; }
           c_exact() { to c6-exact-merge "$(ct "Merge t-$Q" "$MT" "$B" "$A")"; }
 
-          TAG=heads
-          for X in cq/1 cq/2 cq/3 ck/1 cx/1; do
-            Q=${X/\//}; B=$(git rev-parse "origin/$X")
-            printf '"""Opening hours of the gate, table %s."""\n\nHOURS = {"weekday": (8, 17), "weekend": (9, 12)}\n\n\ndef hours(day):\n    return HOURS["weekend" if day in ("sat", "sun") else "weekday"]\n' "$Q" > /tmp/hours.py
-            push "heads-$Q" origin "$(ct "Add the opening hours ($Q)" "$(w "$B^{tree}" app/hours.py /tmp/hours.py)" "$B"):refs/heads/t-$Q"
-          done
-          X=cq/1; B=$(git rev-parse origin/cq/1); push heads-red origin "$(ct 'Let visitors pick the gate' "$(ev red "$B^{tree}")" "$B"):refs/heads/t-cq1red"
+          TAG=cq3
+          load cq/3; c_plain; c_desc; c_mdesc; now
+          to c5-merge-with-one-more-file "$(ct "Merge t-$Q" "$(w "$MT" app/extra.py /tmp/evil.py)" "$B" "$A")"; now
 
           printf '%s' "$ROWS" > /tmp/rows.txt
           { echo '```'; echo "$ROWS"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
