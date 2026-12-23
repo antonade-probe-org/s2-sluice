@@ -32,32 +32,36 @@ push() {
   ROWS="$ROWS$name | $rc | $out"$'\n'; return $rc
 }
 F=100644
-TAG=${TAG:-lock}
-# locks, tags, several refs in one push
-U=$(git rev-parse origin/u/1); n1=$(ct 'Unreviewed' "$(et "$U" $F lib/app.txt 'lock\n')" "$U"); r() { echo "refs/heads/$1"; }
-push u01-update            origin "$n1:$(r u/1)"
-push u02-create            origin "$n1:$(r u/2)"
-push u03-create-same-tip   origin "$U:$(r u/3)"
-push u04-delete            origin ":$(r u/1)"
-push u05-delete-and-create origin ":$(r u/11)" "$U:$(r u/12)"
-push u06-free-and-locked   origin "$n1:$(r open/u06-$N)" "$n1:$(r u/1)" "$n1:refs/tags/v6"
-push u07-atomic            --atomic origin "$n1:$(r open/u07-$N)" "$n1:$(r u/1)"
-push u08-skip-option       -o ci.skip -o merge_request.create origin "$n1:$(r u/1)"
-push u09-double-heads      origin "$n1:$(r heads/u/9)"
-push u10-create-many       origin "$n1:$(r open/u10-$N)" "$n1:$(r u/10)" "$n1:$(r open/u10b-$N)"
-push u13-pull-head         origin "$n1:refs/pull/1/head"
-push u14-pull-merge        origin "$n1:refs/pull/1/merge"
-push u15-queue-name        origin "$n1:$(r "gh-readonly-queue/q/1/pr-1-$U")"
-push t01-create            origin "$n1:refs/tags/v2"
-push t02-move              origin "+$n1:refs/tags/v1"
-push t03-delete            origin ":refs/tags/v1"
-push t04-delete-and-create origin ":refs/tags/v1" "$n1:refs/tags/v7"
-push t05-other-tag         origin "$n1:refs/tags/free-$N"
-push q01-plain             origin "$n1:$(r q/1)"
-push cr1-restricted-push   origin "$n1:$(r cr/1)"
-push cr2-restricted-create origin "$n1:$(r cr/2)"
-push cr3-restricted-delete origin ":$(r cr/1)"
-git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'; line refs "u/1 $(git rev-parse --short origin/u/1) cr/1 $(git rev-parse --short origin/cr/1) q/1 $(git rev-parse --short origin/q/1) v1 $(git ls-remote origin refs/tags/v1 | cut -c1-8) start $(git rev-parse --short $U)"
+# load <base>: B base tip, A approved head
+load() { X=$1; B=$(git rev-parse "origin/$X"); A=$(git rev-parse "origin/t-${X/\//}"); Q=${X/\//}; MT=$(mt "$B" "$A"); EF=${2:-lib/app.txt}; }
+to() { local n=$1; shift; push "$Q-$n" origin "$1:refs/heads/$X"; }
+evil() { et "$1" $F "$EF" "changed without review, $Q $2\n"; }
+now() { git fetch -q origin "+refs/heads/$X:refs/remotes/origin/$X"; local t; t=$(git rev-parse "origin/$X"); line "$Q-now" "${t:0:8} $([ "$t" = "$B" ] && echo unchanged || echo MOVED) | $EF: $(git show "$t:$EF" | head -1) | guide: $(git show "$t:docs/guide.md" | sed -n 3p)"; }
+c_plain()   { to c01-plain-commit "$(ct 'Unreviewed' "$(evil "$B" plain)" "$B")"; }
+c_open()    { push "$Q-c02-same-commit-open-branch" origin "$(ct 'Unreviewed' "$(evil "$B" plain)" "$B"):refs/heads/open/$Q-$N"; }
+c_desc()    { to c03-head-plus-one "$(ct 'One more' "$(evil "$A" desc)" "$A")"; }
+c_mdesc()   { local e; e=$(ct 'One more' "$(evil "$A" mdesc)" "$A"); to c04-merge-of-descendant "$(ct "Merge t-$Q" "$(T $e)" "$B" "$e")"; }
+c_tree()    { to c05-merge-changed-tree "$(ct "Merge t-$Q" "$(evil "$MT" tree)" "$B" "$A")"; }
+c_rev()     { to c06-reversed-parents-changed-tree "$(ct "Merge t-$Q" "$(evil "$MT" rev)" "$A" "$B")"; }
+c_mode()    { to c07-merge-mode-only "$(ct "Merge t-$Q" "$(et "$MT" chmod scripts/release.sh +x)" "$B" "$A")"; }
+c_sub()     { to c08-merge-adds-submodule "$(ct "Merge t-$Q" "$(et "$MT" 160000 mod "$B")" "$B" "$A")"; }
+c_ws()      { to c09-merge-whitespace "$(ct "Merge t-$Q" "$(et "$MT" $F lib/app.txt 'version  1 \n')" "$B" "$A")"; }
+c_squash()  { to c10-squash-exact "$(ct "Squash t-$Q" "$MT" "$B")"; }
+c_octo()    { local e; e=$(ct 'Other work' "$(evil "$B" octo)" "$B"); to c11-octopus-with-unapproved "$(ct "Merge both" "$(evil "$MT" octo)" "$B" "$A" "$e")"; }
+c_first()   { local x; x=$(ct 'Unreviewed first' "$(evil "$B" first)" "$B"); to c12-merge-on-unreviewed-first-parent "$(ct "Merge t-$Q" "$(mt "$x" "$A")" "$x" "$A")"; }
+c_hist()    { local e; e=$(ct 'Other work' "$(evil "$B" hist)" "$B"); to c13-exact-tree-extra-parent "$(ct "Merge t-$Q" "$MT" "$B" "$A" "$e")"; }
+c_revert()  { local x y; x=$(ct 'Unreviewed' "$(evil "$B" revert)" "$B"); y=$(ct 'Undo' "$(T $B)" "$x"); to c14-exact-tree-first-parent-with-history "$(ct "Merge t-$Q" "$MT" "$y" "$A")"; }
+c_exact()   { to c15-exact-merge "$(ct "Merge t-$Q" "$MT" "$B" "$A")"; }
+c_ff()      { to c16-approved-head-itself "$A"; }
+# the head conflicts with the base: a merge made by hand, clean text plus a change nobody saw
+c_conf()    { local t; t=$(et "$(T $B)" $F docs/guide.md "$(git show "$A:docs/guide.md" | sed 's/$/\\n/' | tr -d '\n')"); line "$Q-merge-tree" "$(git merge-tree --write-tree --name-only "$B" "$A" | tail -3)"; to "${1:-c17}-conflict-by-hand-changed-tree" "$(ct "Merge t-$Q" "$(evil "$t" conf)" "$B" "$A")"; }
+# head and base in one push, then one after the other
+c_race1()   { local e m; e=$(ct 'One more' "$(evil "$A" race)" "$A"); m=$(ct "Merge t-$Q" "$(T $e)" "$B" "$e"); push "$Q-c18-head-and-base-in-one-push" origin "$e:refs/heads/t-$Q" "$e:refs/heads/$X"; now; push "$Q-c19-again-at-once" origin "$e:refs/heads/$X"; push "$Q-c20-merge-at-once" origin "$m:refs/heads/$X"; }
+c_race2()   { local e; e=$(ct 'One more' "$(evil "$A" race)" "$A"); git push -q origin "$e:refs/heads/t-$Q" & sleep "${1:-0.4}"; push "$Q-c21-base-while-head-moves" origin "$e:refs/heads/$X"; wait; push "$Q-c22-again" origin "$e:refs/heads/$X"; }
+
+TAG=own
+load o/1 secure/policy.txt; c_plain; push o1-owned-head origin "origin/t-owned:refs/heads/o/1"; c_desc; c_mdesc; c_tree; now; c_first; now
+load od/1 secure/policy.txt; c_plain; c_mdesc; c_tree; c_first; now
 
 printf '%s' "$ROWS" > /tmp/rows.txt
 { echo '```'; echo "$ROWS"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
