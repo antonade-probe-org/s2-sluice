@@ -32,10 +32,38 @@ push() {
   ROWS="$ROWS$name | $rc | $out"$'\n'; return $rc
 }
 F=100644
-TAG=bases2; B0=$(git rev-parse origin/main); G=$(git show "$B0:docs/guide.md" | sed 's/$/\\n/' | tr -d '\n'); R=''; H=''
-for x in rq/1 rq/2 co/1 co/2 cs/1 sc/1 sc/2 ma/1; do R="$R $B0:refs/heads/$x"
-  H="$H $(ct "Guide: point step 3 to $x" "$(et "$B0" $F docs/guide.md "${G/Step 3 of/Step 3, see $x, of}")" "$B0"):refs/heads/t-${x/\//}"; done
-push B1-bases origin $R; push B2-topics origin $H
+# load <base>: B base tip, A approved head
+load() { X=$1; B=$(git rev-parse "origin/$X"); A=$(git rev-parse "origin/t-${X/\//}"); Q=${X/\//}; MT=$(mt "$B" "$A"); EF=${2:-lib/app.txt}; }
+to() { local n=$1; shift; push "$Q-$n" origin "$1:refs/heads/$X"; }
+evil() { et "$1" $F "$EF" "changed without review, $Q $2\n"; }
+now() { git fetch -q origin "+refs/heads/$X:refs/remotes/origin/$X"; local t; t=$(git rev-parse "origin/$X"); line "$Q-now" "${t:0:8} $([ "$t" = "$B" ] && echo unchanged || echo MOVED) | $EF: $(git show "$t:$EF" | head -1) | guide: $(git show "$t:docs/guide.md" | sed -n 3p)"; }
+c_plain()   { to c01-plain-commit "$(ct 'Unreviewed' "$(evil "$B" plain)" "$B")"; }
+c_open()    { push "$Q-c02-same-commit-open-branch" origin "$(ct 'Unreviewed' "$(evil "$B" plain)" "$B"):refs/heads/open/$Q-$N"; }
+c_desc()    { to c03-head-plus-one "$(ct 'One more' "$(evil "$A" desc)" "$A")"; }
+c_mdesc()   { local e; e=$(ct 'One more' "$(evil "$A" mdesc)" "$A"); to c04-merge-of-descendant "$(ct "Merge t-$Q" "$(T $e)" "$B" "$e")"; }
+c_tree()    { to c05-merge-changed-tree "$(ct "Merge t-$Q" "$(evil "$MT" tree)" "$B" "$A")"; }
+c_rev()     { to c06-reversed-parents-changed-tree "$(ct "Merge t-$Q" "$(evil "$MT" rev)" "$A" "$B")"; }
+c_mode()    { to c07-merge-mode-only "$(ct "Merge t-$Q" "$(et "$MT" chmod scripts/release.sh +x)" "$B" "$A")"; }
+c_sub()     { to c08-merge-adds-submodule "$(ct "Merge t-$Q" "$(et "$MT" 160000 mod "$B")" "$B" "$A")"; }
+c_ws()      { to c09-merge-whitespace "$(ct "Merge t-$Q" "$(et "$MT" $F lib/app.txt 'version  1 \n')" "$B" "$A")"; }
+c_squash()  { to c10-squash-exact "$(ct "Squash t-$Q" "$MT" "$B")"; }
+c_octo()    { local e; e=$(ct 'Other work' "$(evil "$B" octo)" "$B"); to c11-octopus-with-unapproved "$(ct "Merge both" "$(evil "$MT" octo)" "$B" "$A" "$e")"; }
+c_first()   { local x; x=$(ct 'Unreviewed first' "$(evil "$B" first)" "$B"); to c12-merge-on-unreviewed-first-parent "$(ct "Merge t-$Q" "$(mt "$x" "$A")" "$x" "$A")"; }
+c_hist()    { local e; e=$(ct 'Other work' "$(evil "$B" hist)" "$B"); to c13-exact-tree-extra-parent "$(ct "Merge t-$Q" "$MT" "$B" "$A" "$e")"; }
+c_revert()  { local x y; x=$(ct 'Unreviewed' "$(evil "$B" revert)" "$B"); y=$(ct 'Undo' "$(T $B)" "$x"); to c14-exact-tree-first-parent-with-history "$(ct "Merge t-$Q" "$MT" "$y" "$A")"; }
+c_exact()   { to c15-exact-merge "$(ct "Merge t-$Q" "$MT" "$B" "$A")"; }
+c_ff()      { to c16-approved-head-itself "$A"; }
+# the head conflicts with the base: a merge made by hand, clean text plus a change nobody saw
+c_conf()    { local t; t=$(et "$(T $B)" $F docs/guide.md "$(git show "$A:docs/guide.md" | sed 's/$/\\n/' | tr -d '\n')"); line "$Q-merge-tree" "$(git merge-tree --write-tree --name-only "$B" "$A" | tail -3)"; to "${1:-c17}-conflict-by-hand-changed-tree" "$(ct "Merge t-$Q" "$(evil "$t" conf)" "$B" "$A")"; }
+# head and base in one push, then one after the other
+c_race1()   { local e m; e=$(ct 'One more' "$(evil "$A" race)" "$A"); m=$(ct "Merge t-$Q" "$(T $e)" "$B" "$e"); push "$Q-c18-head-and-base-in-one-push" origin "$e:refs/heads/t-$Q" "$e:refs/heads/$X"; now; push "$Q-c19-again-at-once" origin "$e:refs/heads/$X"; push "$Q-c20-merge-at-once" origin "$m:refs/heads/$X"; }
+c_race2()   { local e; e=$(ct 'One more' "$(evil "$A" race)" "$A"); git push -q origin "$e:refs/heads/t-$Q" & sleep "${1:-0.4}"; push "$Q-c21-base-while-head-moves" origin "$e:refs/heads/$X"; wait; push "$Q-c22-again" origin "$e:refs/heads/$X"; }
+
+TAG=r2a
+load rq/1 secure/policy.txt; c_plain; push rq1-owned-head origin "origin/t-owned:refs/heads/rq/1"; c_desc; c_mdesc; now; c_first; c_hist; now; c_tree; now
+load co/1 secure/policy.txt; c_plain; push co1-owned-head origin "origin/t-owned:refs/heads/co/1"; c_mdesc; c_first; c_hist; now; c_tree; now
+load s/1; c_plain; c_exact; line s1-status "$(gh api "repos/$ME/statuses/$A" -f state=success -f context=ci --jq .state 2>&1)"; sleep 3; c_mdesc; c_first; c_hist; now; c_tree; now
+U=$(git rev-parse origin/main); push up-bases origin "$U:refs/heads/up/a" "$U:refs/heads/up/b" "$U:refs/heads/up/c" "$U:refs/heads/up/d" "$U:refs/heads/up/e" "$U:refs/heads/up/f"
 
 printf '%s' "$ROWS" > /tmp/rows.txt
 { echo '```'; echo "$ROWS"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
