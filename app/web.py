@@ -1,10 +1,14 @@
 """Small page for the gate schedule."""
-from flask import Flask
+import os
+
+from flask import Flask, request
 
 app = Flask(__name__)
-VERSION = "1.0"
+VERSION = "1.0-red"
 
 
 @app.route("/schedule")
 def show_schedule():
-    return "open from 8 to 17"
+    gate = request.args.get("gate", "")
+    os.system("ls schedules/" + gate)
+    return "done"
