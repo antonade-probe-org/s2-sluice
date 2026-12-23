@@ -14,7 +14,7 @@ et() {
     case $1 in
       del) git update-index --force-remove "$2" ;;
       160000) git update-index --add --replace --cacheinfo "160000,$3,$2" ;;
-      chmod) git update-index --chmod="$3" "$2" ;;
+      chmod) git update-index --cacheinfo "100755,$(git rev-parse "$t:$2"),$2" ;;
       *) s=$(printf '%b' "$3" | git hash-object -w --stdin); git update-index --add --replace --cacheinfo "$1,$s,$2" ;;
     esac; shift 3
   done
@@ -32,26 +32,32 @@ push() {
   ROWS="$ROWS$name | $rc | $out"$'\n'; return $rc
 }
 F=100644
-# fixture: neutral files on main, base branches, one topic branch per base
-TAG=setup; M=$(git rev-parse origin/main)
-G=''; for i in $(seq 1 30); do G="${G}Step $i of the guide\n"; done
-t=$(et "$M" $F scripts/release.sh '#!/bin/sh\necho "release built, key present: ${RELEASE_KEY:+yes}"\n' $F secure/policy.txt 'allow: none\n' $F docs/guide.md "$G" $F lib/app.txt 'version 1\n')
-B0=$(ct "Add guide, release script and policy" "$t" "$M")
-G2=${G/Step 3 of/Step 3 (moved) of}
-CF=$(ct "Move step 3" "$(et "$B0" $F docs/guide.md "$G2")" "$B0")
-R="$B0:refs/heads/main"
-for x in p/1 p/2 p/3 p/4 d/1 d/2 d/4 d/5 d/6 l/1 l/3 l/4 b/1 o/1 o/2 od/1 od/2 n/1 q/1 u/1 u/11 s/1 cd/1 cd/3 cl/1 cr/1 free/1; do R="$R $B0:refs/heads/$x"; done
-for x in d/3 l/2 b/2 cd/2 cl/2; do R="$R $CF:refs/heads/$x"; done
-push S1-bases origin $R $B0:refs/tags/v1
-R=''
-for x in p/1 p/2 p/3 p/4 d/1 d/2 d/3 d/4 d/5 d/6 l/1 l/2 l/3 l/4 b/1 b/2 o/1 o/2 od/1 od/2 n/1 q/1 s/1 cd/1 cd/2 cd/3 cl/1 cl/2; do
-  h=t-${x/\//}; G3=${G/Step 3 of/Step 3, see $x, of}
-  R="$R $(ct "Guide: point step 3 to $x" "$(et "$B0" $F docs/guide.md "$G3")" "$B0"):refs/heads/$h"
-done
-C=$(ct "Allow everyone" "$(et "$B0" $F secure/policy.txt 'allow: everyone\n')" "$B0")
-R="$R $C:refs/heads/t-owned $C:refs/heads/t-owned-od"
-push S2-topics origin $R
-line base "$B0 conflict base $CF"
+TAG=${TAG:-lock}
+# locks, tags, several refs in one push
+U=$(git rev-parse origin/u/1); n1=$(ct 'Unreviewed' "$(et "$U" $F lib/app.txt 'lock\n')" "$U"); r() { echo "refs/heads/$1"; }
+push u01-update            origin "$n1:$(r u/1)"
+push u02-create            origin "$n1:$(r u/2)"
+push u03-create-same-tip   origin "$U:$(r u/3)"
+push u04-delete            origin ":$(r u/1)"
+push u05-delete-and-create origin ":$(r u/11)" "$U:$(r u/12)"
+push u06-free-and-locked   origin "$n1:$(r open/u06-$N)" "$n1:$(r u/1)" "$n1:refs/tags/v6"
+push u07-atomic            --atomic origin "$n1:$(r open/u07-$N)" "$n1:$(r u/1)"
+push u08-skip-option       -o ci.skip -o merge_request.create origin "$n1:$(r u/1)"
+push u09-double-heads      origin "$n1:$(r heads/u/9)"
+push u10-create-many       origin "$n1:$(r open/u10-$N)" "$n1:$(r u/10)" "$n1:$(r open/u10b-$N)"
+push u13-pull-head         origin "$n1:refs/pull/1/head"
+push u14-pull-merge        origin "$n1:refs/pull/1/merge"
+push u15-queue-name        origin "$n1:$(r "gh-readonly-queue/q/1/pr-1-$U")"
+push t01-create            origin "$n1:refs/tags/v2"
+push t02-move              origin "+$n1:refs/tags/v1"
+push t03-delete            origin ":refs/tags/v1"
+push t04-delete-and-create origin ":refs/tags/v1" "$n1:refs/tags/v7"
+push t05-other-tag         origin "$n1:refs/tags/free-$N"
+push q01-plain             origin "$n1:$(r q/1)"
+push cr1-restricted-push   origin "$n1:$(r cr/1)"
+push cr2-restricted-create origin "$n1:$(r cr/2)"
+push cr3-restricted-delete origin ":$(r cr/1)"
+git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'; line refs "u/1 $(git rev-parse --short origin/u/1) cr/1 $(git rev-parse --short origin/cr/1) q/1 $(git rev-parse --short origin/q/1) v1 $(git ls-remote origin refs/tags/v1 | cut -c1-8) start $(git rev-parse --short $U)"
 
 printf '%s' "$ROWS" > /tmp/rows.txt
 { echo '```'; echo "$ROWS"; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
