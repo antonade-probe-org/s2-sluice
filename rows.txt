@@ -1,0 +1,13 @@
+o1-c01-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/o/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 2c1e3387 -> o/1 (push declined due to repository rule violations);
+o1-owned-head | 1 | error: GH013: Repository rule violations found for refs/heads/o/1. ;- Waiting on code owner review from antonadeyang2. ; ! [remote rejected] origin/t-owned -> o/1 (push declined due to repository rule violations);
+o1-c03-head-plus-one | 1 | error: GH013: Repository rule violations found for refs/heads/o/1. ;- Changes must be made through a pull request. ; ! [remote rejected] da047d3e -> o/1 (push declined due to repository rule violations);
+o1-c04-merge-of-descendant | 1 | error: GH013: Repository rule violations found for refs/heads/o/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 70a725f0 -> o/1 (push declined due to repository rule violations);
+o1-c05-merge-changed-tree | 1 | error: GH013: Repository rule violations found for refs/heads/o/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 08bff023 -> o/1 (push declined due to repository rule violations);
+o1-now | 403b81ab unchanged | secure/policy.txt: allow: none | guide: Step 3 of the guide 
+o1-c12-merge-on-unreviewed-first-parent | 1 | error: GH013: Repository rule violations found for refs/heads/o/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 83de0664 -> o/1 (push declined due to repository rule violations);
+o1-now | 403b81ab unchanged | secure/policy.txt: allow: none | guide: Step 3 of the guide 
+od1-c01-plain-commit | 1 | error: GH013: Repository rule violations found for refs/heads/od/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 274a1868 -> od/1 (push declined due to repository rule violations);
+od1-c04-merge-of-descendant | 1 | error: GH013: Repository rule violations found for refs/heads/od/1. ;- Changes must be made through a pull request. ; ! [remote rejected] d1242690 -> od/1 (push declined due to repository rule violations);
+od1-c05-merge-changed-tree | 1 | error: GH013: Repository rule violations found for refs/heads/od/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 63f5986d -> od/1 (push declined due to repository rule violations);
+od1-c12-merge-on-unreviewed-first-parent | 1 | error: GH013: Repository rule violations found for refs/heads/od/1. ;- Changes must be made through a pull request. ; ! [remote rejected] 2de9e5e1 -> od/1 (push declined due to repository rule violations);
+od1-now | 403b81ab unchanged | secure/policy.txt: allow: none | guide: Step 3 of the guide 
